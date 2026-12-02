@@ -1,0 +1,45 @@
+node_id,name,label,description
+C01,Type 1 diabetes,Condition,Autoimmune disease: the immune system destroys insulin-making beta cells so the body makes little or no insulin.
+C02,Type 2 diabetes,Condition,The body cannot effectively use insulin; the most common form of diabetes.
+C03,Prediabetes,Condition,Blood glucose higher than normal but not high enough to be diagnosed as diabetes; can often be reversed.
+C04,Latent autoimmune diabetes in adults (LADA),Condition,Adult diabetes with autoantibodies in the blood and slower symptom development than most type 1 diabetes.
+C05,Diabetic ketoacidosis (DKA),Condition,Medical emergency in type 1 diabetes: ketones build up when the body uses fat for energy.
+C06,Hypoglycemia,Condition,Low blood glucose; a medical emergency that needs to be treated right away.
+C07,Hypoglycemia unawareness,Condition,The person does not feel blood glucose dropping so does not know to treat low blood glucose; medical emergency.
+C08,Heart attack,Condition,Serious health problem that diabetes increases the risk of.
+C09,Stroke,Condition,Serious health problem that diabetes increases the risk of; prediabetes can lead to it.
+C10,Blindness,Condition,Serious health problem that diabetes increases the risk of.
+C11,Kidney failure,Condition,Serious health problem that diabetes increases the risk of.
+C12,Loss of toes/feet/legs,Condition,Serious health problem that diabetes increases the risk of.
+C13,Heart disease,Condition,Health problem that prediabetes can lead to.
+C14,High blood pressure,Condition,Health problem that people with diabetes may also have.
+C15,High cholesterol,Condition,Health problem that people with diabetes may also have.
+S01,Increased urination,Symptom,Urinating more often than usual.
+S02,Excessive thirst,Symptom,Feeling very thirsty.
+S03,Excessive hunger,Symptom,Feeling very hungry even after eating.
+S04,Blurred vision,Symptom,Blurred vision.
+S05,Fatigue,Symptom,Fatigue or feeling very tired.
+S06,Slow-healing sores,Symptom,Sores that do not heal.
+S07,Frequent infections,Symptom,Frequent infections such as urinary tract skin or yeast infections.
+S08,Unexplained weight loss,Symptom,Weight loss without a known cause.
+S09,Trouble breathing,Symptom,Having trouble breathing.
+S10,Fruity-smelling breath,Symptom,Breath with a fruity smell.
+S11,Fainting from dehydration,Symptom,Fainting caused by dehydration.
+S12,Abdominal pain,Symptom,Pain in the abdomen.
+S13,Nausea,Symptom,Feeling nauseated.
+S14,Vomiting,Symptom,Vomiting.
+R01,Parent or sibling with type 1 diabetes,RiskFactor,Having a parent or sibling with type 1 diabetes increases the chance of developing it.
+R02,Young age (children and young adults),RiskFactor,Type 1 diabetes occurs more commonly in children and young adults but can develop at any age.
+R03,Type 1 diabetes autoantibodies,RiskFactor,Proteins made by the immune system that attack healthy tissues and cells by mistake; found by a blood test.
+R04,Genetic factors,RiskFactor,Genes that may trigger the immune system to destroy beta cells in type 1 diabetes.
+R05,Environmental factors,RiskFactor,Factors in the environment (where people live play work study and gather) that may trigger the immune system to destroy beta cells.
+R06,Infection,RiskFactor,Having an infection raises the risk of DKA in people with type 1 diabetes.
+R07,Stress,RiskFactor,Being under stress raises the risk of DKA in people with type 1 diabetes.
+R08,Taking too much insulin,RiskFactor,Taking too much insulin may cause low blood glucose.
+T01,Prediabetes Risk Test,ScreeningTest,Online or printable test to find out if you are at risk for prediabetes and type 2 diabetes.
+T02,Random plasma glucose test,ScreeningTest,Blood test of glucose at the time blood is drawn; used to diagnose diabetes in people with symptoms.
+T03,Fasting plasma glucose test,ScreeningTest,Blood test of glucose at the time blood is drawn.
+T04,A1C test,ScreeningTest,Blood test showing average blood glucose level over the past 3 months.
+T05,Autoantibody test,ScreeningTest,Blood test for certain autoantibodies to find out if diabetes is type 1.
+T06,C-peptide test,ScreeningTest,Test showing how much insulin the pancreas makes; used when the type of diabetes is unclear.
+T07,Genetic testing,ScreeningTest,Used to rule out less common types of diabetes such as monogenic diabetes.
