@@ -1,1 +1,1 @@
-"""Project module."""
+"""Neo4j knowledge graph component."""
