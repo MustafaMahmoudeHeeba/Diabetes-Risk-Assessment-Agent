@@ -170,14 +170,14 @@ def test_ml_tool_is_registered_with_the_other_tools():
 
 def test_ml_tool_without_model_returns_unavailable_not_failure(monkeypatch):
     monkeypatch.setenv("ML_MODEL_PATH", "/nonexistent/model.joblib")
-    env = run_tool_safely(ML_TOOL, {"age_years": 52})
+    env = run_tool_safely(ML_TOOL, {"age": 52})
     assert env["ok"] is True and env["error"] is None and env["data"]["status"] == "unavailable"
     assert "risk_category" not in env["data"] and "score" not in env["data"]
 
 
 def test_ml_tool_invalid_value_is_invalid_input():
-    env = run_tool_safely(ML_TOOL, {"age_years": 5})
-    assert not env["ok"] and env["error"]["code"] == "invalid_input" and "age_years" in env["error"]["message"]
+    env = run_tool_safely(ML_TOOL, {"age": -5})
+    assert not env["ok"] and env["error"]["code"] == "invalid_input" and "age" in env["error"]["message"]
 
 
 def test_importing_the_agent_does_not_import_heavy_ml_libraries_or_the_project_ml_module():

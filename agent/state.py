@@ -29,6 +29,7 @@ class AgentState(TypedDict, total=False):
     status: str  # running | waiting_for_user | finished
     final_answer: Optional[str]
     error: Optional[str]  # LLM failure text
+    ml_inputs: Dict[str, Any]  # ML values collected so far in this request (see ml_inputs.py)
 
 
 def new_turn(user_text: str, is_reply: bool) -> dict:
@@ -47,6 +48,7 @@ def new_turn(user_text: str, is_reply: bool) -> dict:
                 "final_answer": None,
                 "error": None,
                 "finish_reason": None,
+                "ml_inputs": {},
             }
         )
     return update

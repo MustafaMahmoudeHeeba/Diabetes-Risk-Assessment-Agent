@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from langchain_core.runnables import RunnableConfig
 from langchain_core.messages import AIMessage, HumanMessage
 
-from . import grounding, ml_tool
+from . import grounding, ml_inputs, ml_service, ml_tool
 from .llm import get_bound_model, safe_error_text
 from .log import ids_from_config, log_iteration
 from .prompts import build_messages
@@ -94,6 +94,7 @@ class Decision:
     reason_code: Optional[str] = None
     response: Optional[AIMessage] = None
     question: Optional[str] = None
+    from_gate: bool = False  # ask_user produced by the ML missing-input gate (no LLM/tool work was done)
 
     @property
     def label(self) -> str:
@@ -227,6 +228,30 @@ def _fallback(problem: Problem, state: dict) -> Decision:
     return Decision("ask_user", "ask_user", {}, question=CLARIFY_FALLBACK)
 
 
+def _apply_ml_gate(decision: Decision, state: dict, ml_status: dict) -> tuple:
+    """Check a predict_diabetes_risk call BEFORE it runs. Returns (decision, collected ml_inputs or None).
+
+    Values collected earlier in the request are merged with the new ones and BMI is derived. If a required feature is
+    missing or a value is invalid the call becomes ask_user directly (no tool call, no wasted iteration); otherwise the
+    call is kept with the complete, validated arguments.
+    """
+    if decision.kind != "call_tool" or decision.name != ml_tool.TOOL_NAME or not ml_status.get("available"):
+        return decision, None
+    try:
+        features = ml_service.active_features()
+        result = ml_inputs.gate(decision.args or {}, state.get("ml_inputs"), features)
+        if not result.ready:
+            arabic = ml_inputs.is_arabic(" ".join(current_request_user_texts(list(state.get("messages") or []))))
+            question = ml_inputs.build_question(result, features, arabic)
+            return Decision("ask_user", "ask_user", {}, question=question, response=decision.response, from_gate=True), result.stored
+        call = dict(decision.response.tool_calls[0])
+        call["args"] = result.model_args
+        response = decision.response.model_copy(update={"tool_calls": [call]})
+        return Decision("call_tool", decision.name, result.model_args, response=response), result.stored
+    except Exception:  # never block the agent: the ML tool still reports missing/invalid inputs itself
+        return decision, None
+
+
 # --------------------------------------------------------------------------- the node
 def llm_node(state: dict, config: Optional[RunnableConfig] = None) -> dict:
     """Add 1 to the counter and choose exactly one action. Never raises."""
@@ -248,6 +273,7 @@ def llm_node(state: dict, config: Optional[RunnableConfig] = None) -> dict:
         prompt_messages = build_messages(state, ml_status)
         controller_notes: list = []
         decision: Optional[Decision] = None
+        collected: Optional[dict] = None  # ML inputs gathered by the gate (kept in the state)
         for attempt in range(2):
             try:
                 response = _invoke_with_retry(prompt_messages)
@@ -255,7 +281,8 @@ def llm_node(state: dict, config: Optional[RunnableConfig] = None) -> dict:
                 text = f"{ERROR_LLM_FAILED}: {safe_error_text(exc)}"
                 log_iteration(count, "finish", None, None, text, thread_id, request_id)
                 return {"iteration_count": count, "next_action": "finish", "error": text, "status": "running"}
-            decision = parse_decision(response)
+            decision, gathered = _apply_ml_gate(parse_decision(response), state, ml_status)
+            collected = gathered if gathered is not None else collected
             problem = check_decision(decision, state)
             if problem is None:
                 break
@@ -280,20 +307,28 @@ def llm_node(state: dict, config: Optional[RunnableConfig] = None) -> dict:
         if decision.kind == "ask_user":
             question = decision.question or CLARIFY_FALLBACK
             log_iteration(count, "ask_user", None, None, ((note.strip() + " ") + question)[:400], thread_id, request_id)
-            return {
+            if decision.from_gate:  # a deterministic question for missing ML inputs does not use up an iteration
+                count -= 1
+            update = {
                 "iteration_count": count,
                 "next_action": "ask_user",
                 "question": question,
                 "status": "waiting_for_user" if count < MAX_ITERATIONS else "running",
                 "messages": [AIMessage(content=question)],  # plain text, no tool calls
             }
+            if collected is not None:
+                update["ml_inputs"] = collected
+            return update
         # Registry tool (or an unknown name, which the tool node reports as unknown_tool).
         assert decision.response is not None
         kept = keep_first_tool_call(decision.response)
         existing_ids = {m.id for m in (state.get("messages") or []) if getattr(m, "id", None)}
         if kept.id in existing_ids:  # a repeated message id would overwrite history instead of appending
             kept = kept.model_copy(update={"id": None})
-        return {"iteration_count": count, "next_action": "call_tool", "status": "running", "messages": [kept]}
+        update = {"iteration_count": count, "next_action": "call_tool", "status": "running", "messages": [kept]}
+        if collected is not None:
+            update["ml_inputs"] = collected
+        return update
     except Exception as exc:  # defensive: no node raises to its caller
         text = f"{ERROR_LLM_FAILED}: {safe_error_text(exc)}"
         return {"iteration_count": count, "next_action": "finish", "error": text, "status": "running"}

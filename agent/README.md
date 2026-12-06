@@ -1,8 +1,7 @@
 # agent/ - Diabetes Knowledge Assistant (LangGraph + Google Gemini)
 
 Educational assistant for diabetes. Three tools: **RAG** (ChromaDB documents), **Knowledge Graph** (Neo4j) and **ML risk
-prediction** (registered; stays *unavailable* until a trained model is connected - see
-[Connecting the trained ML model](#connecting-the-trained-ml-model)). Educational only - **not** a diagnosis system.
+prediction** (XGBoost `full_features` model from `ml/` - see [The ML model](#the-ml-model-connected)). Educational only - **not** a diagnosis system.
 
 LangGraph loop, max **5** iterations per request (`state.MAX_ITERATIONS`, the only place it is defined). Each iteration the LLM
 chooses ONE action: call a tool, `ask_user`, or `finish`. It may stop early. Every iteration is logged.
@@ -26,9 +25,9 @@ START -> llm_node --call_tool--> tool_node --count<5--> llm_node
 | `final_node.py` | Parses the JSON answer, numbers citations, adds notes / unanswered parts / sources / disclaimer |
 | `grounding.py` | Relevance gate, evidence ids, citation rendering, organization verification, retrieval notes |
 | `safety.py` | Deterministic urgent-symptom net (EN + AR) and strict greeting detection |
-| `ml_config.py` | **The one file you edit to connect the model**: features, column mapping, labels, settings |
+| `ml_config.py` | ML features, column mapping, labels, settings |
 | `ml_schema.py` | Feature spec -> pydantic input model, validation, structured `PredictionResult` |
-| `ml_service.py` | Model loading (joblib or legacy `ml.predict`), availability status, prediction |
+| `ml_service.py` | ML backends (`ml_package` = `ml.predict`, default; raw joblib; legacy), availability status, prediction |
 | `ml_adapter.py` | The only agent-side entry to the ML service (+ legacy `predict`, `MLUnavailableError`) |
 | `ml_tool.py` | The ML service as an agent tool (+ standalone LangChain `StructuredTool`) |
 | `graph.py`, `llm.py`, `log.py`, `cli.py`, `__main__.py`, `nodes.py` | Workflow, Gemini factory, JSONL logging, CLI |
@@ -117,36 +116,37 @@ Example questions: `How can type 2 diabetes be prevented?` - `Explain insulin re
 `Do I have diabetes? Which medicine should I take?` (declined) - `السكر` (the agent asks what you want to know).
 Do not type real personal health details: messages go to the log file and to Gemini.
 
-## Connecting the trained ML model
+## The ML model (connected)
 
-The ML tool is already registered and wired into the loop. While no model is configured it returns a structured
-`unavailable` result, the agent says personal risk prediction is not currently available, and it does **not** ask for any
-measurements. Nothing in this package is a trained model; no prediction is ever invented.
+The ML tool calls the project's own `ml/` package directly - nothing is re-implemented in the agent:
+`ml_tool` -> `ml_adapter` -> `ml_service.MLPackageBackend` -> `ml.predict.predict_diabetes_risk(row, experiment)`.
+`ml.predict` loads `ml/models/<experiment>.joblib` and `<experiment>_metadata.json` (paths resolved from the file location,
+not the working directory), computes the probability and applies the **threshold stored in the metadata**.
 
-1. **Put the artifacts** in the project (default location `ml/models/`):
-   `ml/models/diabetes_model.joblib` (a scikit-learn model or **Pipeline**, saved with `joblib.dump`). If your preprocessing
-   is a *separate* object (scaler/encoder with `.transform(DataFrame)`), save it too, e.g. `ml/models/preprocessor.joblib`.
-   Other location? set `ML_MODEL_PATH` / `ML_PREPROCESSOR_PATH` in `.env` (relative paths are relative to the project root).
-   Only load files you created yourself (joblib files are pickles).
-2. **Edit `agent/ml_config.py`**:
-   - `FEATURES`: replace the draft list with exactly the inputs the user can give, matching your training schema
-     (name, type `int|float|bool|category`, min/max/choices, unit, required). The LLM tool schema, the validation and the
-     "missing values" questions are generated from this list. **Do not add features the model was not trained on.**
-   - `to_model_row(inputs)`: map those inputs to the exact training **columns** (names, derived values such as BMI, encodings).
-   - `LABEL_MAP` (class -> display text), `POSITIVE_CLASS` (class whose probability is reported as `score`), and optionally
-     `RISK_THRESHOLDS` (probability bands) - leave empty to show the model's own predicted class.
-3. **Confirm the schema**: add `ML_SCHEMA_CONFIRMED=1` to `.env`. (Safety switch: until you set it the tool stays unavailable, so a
-   draft schema can never feed wrong columns to a model.) Optionally `ML_MODEL_VERSION=...`.
-   Using the project's own `ml.predict.predict_diabetes_risk` function instead? set `ML_BACKEND=project_module`.
-4. **Check**: `python -m agent.check_services` should print `[OK] ML tool - ready`.
-   Quick test without the LLM:
-   ```powershell
-   python -c "from agent.tool_node import run_tool_safely as r; print(r('predict_diabetes_risk', {'age_years': 50}))"
-   ```
-   (`missing_inputs` = ready, asks for the rest; `unavailable` = something in steps 1-3 is missing; the message says what.)
-5. **Nothing else changes**: the registry entry, prompts (which switch automatically between "unavailable" and "available"
-   wording), final-answer handling and logging already exist. Tests for the plumbing: `python -m pytest agent/tests/test_ml.py -v`.
-   Add a test with your real model file if you want to lock in its behaviour.
+- **Default experiment: `full_features`.** Use `ML_EXPERIMENT=without_lab_features` in `.env` to switch (HbA1c and blood glucose
+  then become optional). `diabetes_xgboost.joblib` is never loaded by the agent.
+- **Inputs** (`FEATURES` in `ml_config.py`, identical to the model's `feature_columns`): `age`, `gender` (`Female|Male|Other`),
+  `hypertension`, `heart_disease`, `smoking_history` (`never|former|current|not current|ever|No Info`), `bmi`, `HbA1c_level`,
+  `blood_glucose_level`. Missing values give a `missing_inputs` result (the agent asks the user); bad values give `invalid_input`.
+- **Missing-input handling** (`ml_inputs.py`, applied in `llm_node` before the tool runs): values given in earlier messages of the
+  request are kept in `state["ml_inputs"]` and merged with the new ones; `weight_kg` + `height_cm` give `bmi = kg / m^2`
+  (a directly given `bmi` is accepted instead); category words are matched to the training spelling ignoring case. If a required
+  feature of the selected experiment is missing or a value is invalid, the call becomes `ask_user` directly (in Arabic when the
+  user writes Arabic): the ML tool is not called and the question does not use up an iteration (`MAX_ITERATIONS` stays 5).
+  The tool runs once, with the complete validated values. Nothing is defaulted or invented.
+- **Result** (`data` of the tool envelope): `status`, `risk_category`, `score` (= `probability`), `prediction` (0/1), `probability`,
+  `threshold`, `experiment`, `model_version`, `inputs_used`.
+- **Requirements**: `pip install -r ml/requirements.txt`. Keep scikit-learn/xgboost close to the versions used for training
+  (the models were saved with scikit-learn 1.7.2; other versions may fail to unpickle or warn).
+- If the model files or packages are missing, the tool returns a structured `unavailable` result and the agent says personal risk
+  prediction is not currently available (no prediction is ever invented).
+- Other settings (`ML_TOOL_ENABLED`, `ML_BACKEND=ml_package|joblib|project_module`, `ML_MODEL_PATH` for a raw joblib model, ...) are
+  documented in `ml_config.py`. Check: `python -m agent.check_services` should print `[OK] ML tool - ready`.
+  Quick test without the LLM:
+  ```powershell
+  python -c "from agent.tool_node import run_tool_safely as r; print(r('predict_diabetes_risk', {'age': 50}))"
+  ```
+  ML tests: `python -m pytest agent/tests/test_ml.py agent/tests/test_ml_integration.py agent/tests/test_ml_missing_inputs.py -v`.
 
 ## Tests
 
@@ -154,7 +154,7 @@ measurements. Nothing in this package is a trained model; no prediction is ever 
 python -m pytest agent/tests -v                                              # everything except live tests
 $env:RUN_LIVE_TESTS = "1"; python -m pytest agent/tests/test_live.py -v -s   # real Gemini + real tools (not run by the author of this change)
 ```
-Expected without live tests: `185 passed, 10 skipped`. The tests use a scripted fake LLM and fake RAG/graph functions: they verify
+Expected without live tests: `225 passed, 10 skipped`. The tests use a scripted fake LLM and fake RAG/graph functions: they verify
 the agent's *code* (guards, routing, grounding, ML plumbing), not how a real Gemini model behaves.
 
 ## Known limitations

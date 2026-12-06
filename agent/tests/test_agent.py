@@ -202,7 +202,7 @@ def test_ml_tool_is_registered_and_reports_unavailable_without_a_model(use_llm, 
     """No model configured: the ML tool runs, returns a structured 'unavailable' result and never a prediction."""
     monkeypatch.delenv("ML_SCHEMA_CONFIRMED", raising=False)
     monkeypatch.setenv("ML_MODEL_PATH", "/nonexistent/model.joblib")
-    use_llm([call("predict_diabetes_risk", {"age_years": 52}), finish("model not ready")],
+    use_llm([call("predict_diabetes_risk", {"age": 52}), finish("model not ready")],
             final_text=final_json("Personal risk prediction is not currently available."))
     out = run_agent("Estimate my diabetes risk. I'm 52.", thread_id, False)
     env = values_of(thread_id)["tool_results"][0]

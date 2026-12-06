@@ -126,6 +126,9 @@ PERSONAL RISK (ML tool status: AVAILABLE; inputs: {inputs})
   gave. Never guess or assume a value. If the result status is missing_inputs, ask_user for ALL missing values in one
   question (tell them the values are used only for this educational estimate). If invalid_input, ask for a corrected
   value. After an ok result, finish(evidence_gathered).
+- Call predict_diabetes_risk with the values from the user's newest message (weight_kg and height_cm may be given
+  instead of bmi). Values given earlier are remembered, so do not repeat them and do not ask for them again; if
+  something is still missing, the system asks the user itself.
 - Do not use the ML tool for general medical questions. It is an educational estimate, never a diagnosis.
 """
 

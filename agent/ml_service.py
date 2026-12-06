@@ -1,10 +1,12 @@
 
 from __future__ import annotations
 
+import dataclasses
 import importlib
 import inspect
+import sys
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
@@ -32,6 +34,7 @@ class RawPrediction:
     probabilities: Optional[Dict[str, float]] = None
     score: Optional[float] = None
     version: Optional[str] = None
+    details: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -167,12 +170,79 @@ class ProjectModuleBackend:
         )
 
 
+# --------------------------------------------------------------------------- project ML package backend (default)
+class MLPackageBackend:
+    """Calls the project's own ``ml.predict`` module (``load_experiment`` / ``predict_diabetes_risk``).
+
+    Model loading, preprocessing, probability and the metadata threshold all stay inside ``ml/``; this class
+    only passes the row in and copies the structured result out. Default experiment: ``full_features``.
+    """
+
+    name = "ml_package"
+
+    def __init__(self, settings: ml_config.MLSettings):
+        self.settings = settings
+
+    def _module(self):
+        root = str(ml_config.PROJECT_ROOT)
+        if root not in sys.path:  # make `import ml` independent of the working directory
+            sys.path.insert(0, root)
+        try:
+            return importlib.import_module("ml.predict")
+        except Exception as exc:
+            raise BackendUnavailable(f"ml.predict could not be imported ({type(exc).__name__}: {str(exc)[:120]})") from exc
+
+    def _metadata(self) -> Dict[str, Any]:
+        module = self._module()
+        try:
+            return module.load_experiment(self.settings.experiment)[1]
+        except FileNotFoundError as exc:
+            raise BackendUnavailable(
+                f"no trained model files for experiment '{self.settings.experiment}' in ml/models"
+            ) from exc
+        except ValueError as exc:  # unknown experiment name
+            raise BackendUnavailable(str(exc)) from exc
+        except Exception as exc:
+            raise BackendUnavailable(f"could not load ML experiment '{self.settings.experiment}' ({type(exc).__name__})") from exc
+
+    def check(self) -> Optional[str]:
+        try:
+            self._metadata()
+        except BackendUnavailable as exc:
+            return str(exc)
+        return None
+
+    def features(self, features):
+        """Inputs the loaded experiment does not use (e.g. lab values for ``without_lab_features``) become optional."""
+        used = set(self._metadata().get("feature_columns") or [])
+        return tuple(f if f.name in used else dataclasses.replace(f, required=False) for f in features)
+
+    def predict(self, row: Dict[str, Any]) -> RawPrediction:
+        module = self._module()
+        result = module.predict_diabetes_risk(row, experiment=self.settings.experiment)
+        return RawPrediction(
+            label=result["prediction_label"],
+            score=float(result["probability"]),
+            version=self.settings.model_version or str(result["experiment"]),
+            details={
+                "prediction": int(result["prediction"]),
+                "probability": float(result["probability"]),
+                "threshold": float(result["threshold"]),
+                "experiment": str(result["experiment"]),
+            },
+        )
+
+
 # --------------------------------------------------------------------------- status
 def _select_backend(settings: ml_config.MLSettings):
     if settings.backend == "project_module":
         return ProjectModuleBackend(settings)
-    if settings.backend in ("auto", "joblib"):
+    if settings.backend == "ml_package":
+        return MLPackageBackend(settings)
+    if settings.backend == "joblib":
         return JoblibBackend(settings)
+    if settings.backend == "auto":  # an explicit ML_MODEL_PATH selects a raw joblib model, otherwise the project's ML package
+        return JoblibBackend(settings) if settings.model_path_set or settings.preprocessor_path else MLPackageBackend(settings)
     return None
 
 
@@ -228,6 +298,12 @@ def _risk_label(raw: RawPrediction, settings: ml_config.MLSettings) -> Tuple[str
     return settings.label_map.get(label, label), score
 
 
+def active_features():
+    """Features of the selected experiment: what the model uses is required, anything else is optional."""
+    backend = _select_backend(ml_config.get_settings())
+    return backend.features(ml_config.FEATURES) if hasattr(backend, "features") else ml_config.FEATURES
+
+
 def predict(inputs: Dict[str, Any]) -> PredictionResult:
     """Validate the inputs and run the model. Never raises and never invents a result."""
     try:
@@ -239,7 +315,9 @@ def predict(inputs: Dict[str, Any]) -> PredictionResult:
                 message=f"Personal risk prediction is not currently available: {status.reason}.",
                 available=False,
             )
-        check = validate_inputs(inputs, ml_config.FEATURES, _input_model())
+        backend = _select_backend(settings)
+        features = backend.features(ml_config.FEATURES) if hasattr(backend, "features") else ml_config.FEATURES
+        check = validate_inputs(inputs, features, _input_model())
         if check.errors:
             return PredictionResult(
                 status=STATUS_INVALID_INPUT,
@@ -252,9 +330,8 @@ def predict(inputs: Dict[str, Any]) -> PredictionResult:
                 status=STATUS_MISSING_INPUTS,
                 message="The model is ready but these required values were not provided: " + ", ".join(check.missing),
                 available=True,
-                missing_inputs=describe_missing(ml_config.FEATURES, check.missing),
+                missing_inputs=describe_missing(features, check.missing),
             )
-        backend = _select_backend(settings)
         row = ml_config.to_model_row(check.clean)
         raw = backend.predict(row)  # type: ignore[union-attr]
         category, score = _risk_label(raw, settings)
@@ -267,6 +344,7 @@ def predict(inputs: Dict[str, Any]) -> PredictionResult:
             class_probabilities=raw.probabilities,
             inputs_used=check.clean,
             model_version=raw.version or settings.model_version,
+            details=raw.details,
         )
     except BackendUnavailable as exc:
         return PredictionResult(status=STATUS_UNAVAILABLE, message=f"Personal risk prediction is not currently available: {exc}.")

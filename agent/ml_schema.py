@@ -122,6 +122,7 @@ class PredictionResult:
     missing_inputs: List[Dict[str, Any]] = field(default_factory=list)
     errors: List[str] = field(default_factory=list)
     model_version: Optional[str] = None
+    details: Dict[str, Any] = field(default_factory=dict)  # backend extras: prediction, probability, threshold, experiment
 
     def to_dict(self) -> Dict[str, Any]:
         data: Dict[str, Any] = {"status": self.status, "message": self.message, "available": self.available}
@@ -133,6 +134,7 @@ class PredictionResult:
                     "class_probabilities": self.class_probabilities,
                     "inputs_used": self.inputs_used,
                     "model_version": self.model_version,
+                    **self.details,
                     "note": "Educational model estimate, not a diagnosis.",
                 }
             )

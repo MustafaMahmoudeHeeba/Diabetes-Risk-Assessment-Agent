@@ -80,9 +80,13 @@ def test_describe_missing_gives_units_choices_and_ranges():
     assert d[0]["unit"] == "units" and d[0]["allowed_range"] == [0, 100] and d[1]["choices"] == ["x", "y"]
 
 
-def test_draft_feature_schema_is_flagged_as_draft_and_unconfirmed_by_default():
-    assert ml_config.SCHEMA_IS_DRAFT is True
+def test_verified_feature_schema_needs_no_extra_confirmation_but_a_draft_one_does(monkeypatch):
+    assert ml_config.SCHEMA_IS_DRAFT is False
+    assert ml_config.get_settings().schema_confirmed is True
+    monkeypatch.setattr(ml_config, "SCHEMA_IS_DRAFT", True)
     assert ml_config.get_settings().schema_confirmed is False
+    monkeypatch.setenv("ML_SCHEMA_CONFIRMED", "1")
+    assert ml_config.get_settings().schema_confirmed is True
 
 
 # --------------------------------------------------------------------------- availability
@@ -98,6 +102,7 @@ def test_status_unavailable_when_switched_off(toy_model, monkeypatch):
 
 def test_status_unavailable_until_schema_is_confirmed(toy_model, monkeypatch):
     monkeypatch.delenv("ML_SCHEMA_CONFIRMED")
+    monkeypatch.setattr(ml_config, "SCHEMA_IS_DRAFT", True)
     st = ml_adapter.get_status()
     assert not st.available and "ML_SCHEMA_CONFIRMED=1" in st.reason
 
@@ -238,12 +243,14 @@ def test_project_module_bad_return_is_an_error(fake_ml_package):
 def test_project_module_import_failure_is_unavailable(monkeypatch):
     monkeypatch.setenv("ML_BACKEND", "project_module")
     monkeypatch.setenv("ML_SCHEMA_CONFIRMED", "1")
+    monkeypatch.delitem(sys.modules, "ml.predict", raising=False)  # the real ml.predict may already be imported
     monkeypatch.setitem(sys.modules, "ml", None)  # makes `import ml.predict` fail
     assert not ml_adapter.get_status().available
 
 
 # --------------------------------------------------------------------------- the agent tool
 def _use_draft_features_with_toy_model(tmp_path, monkeypatch):
+    """Toy 3-column model behind the REAL feature schema (the ml_package backend is bypassed via ML_MODEL_PATH)."""
     import pandas as pd
     from sklearn.linear_model import LogisticRegression
 
@@ -252,22 +259,21 @@ def _use_draft_features_with_toy_model(tmp_path, monkeypatch):
     model = LogisticRegression(max_iter=500).fit(X, [0, 0, 0, 0, 1, 1, 1, 1])
     joblib.dump(model, tmp_path / "draft.joblib")
     monkeypatch.setenv("ML_MODEL_PATH", str(tmp_path / "draft.joblib"))
-    monkeypatch.setenv("ML_SCHEMA_CONFIRMED", "1")
     monkeypatch.setattr(
         ml_config, "to_model_row",
-        lambda i: {"age": i["age_years"], "bmi": i["weight_kg"] / (i["height_cm"] / 100) ** 2, "bp": int(i["high_blood_pressure"])},
+        lambda i: {"age": i["age"], "bmi": i["bmi"], "bp": int(i["hypertension"])},
     )
 
 
-FULL = dict(age_years=62, sex="female", height_cm=165.0, weight_kg=90.0, high_blood_pressure=True, high_cholesterol=False,
-            general_health=3, physically_active=False, smoked_100_cigarettes=False, heart_disease_or_attack=False)
+FULL = dict(age=62, gender="Female", hypertension=True, heart_disease=False, smoking_history="never", bmi=33.1,
+            HbA1c_level=6.5, blood_glucose_level=150)
 
 
 def test_agent_tool_missing_then_ok(tmp_path, monkeypatch):
     _use_draft_features_with_toy_model(tmp_path, monkeypatch)
-    partial = run_tool_safely("predict_diabetes_risk", {"age_years": 62})
+    partial = run_tool_safely("predict_diabetes_risk", {"age": 62})
     assert partial["ok"] and partial["data"]["status"] == "missing_inputs"
-    assert "height_cm" in [m["name"] for m in partial["data"]["missing_inputs"]]
+    assert "bmi" in [m["name"] for m in partial["data"]["missing_inputs"]]
     full = run_tool_safely("predict_diabetes_risk", FULL)
     assert full["ok"] and full["data"]["status"] == "ok" and full["data"]["risk_category"] in ("0", "1")
     assert full["data"]["note"].startswith("Educational") and full["sources"] == []
@@ -276,7 +282,7 @@ def test_agent_tool_missing_then_ok(tmp_path, monkeypatch):
 
 def test_agent_tool_rejects_out_of_range_values_as_invalid_input(tmp_path, monkeypatch):
     _use_draft_features_with_toy_model(tmp_path, monkeypatch)
-    env = run_tool_safely("predict_diabetes_risk", {**FULL, "height_cm": 5})
+    env = run_tool_safely("predict_diabetes_risk", {**FULL, "bmi": 5})
     assert not env["ok"] and env["error"]["code"] == "invalid_input"
 
 
@@ -288,19 +294,18 @@ def test_end_to_end_ask_for_missing_values_then_predict(use_llm, tmp_path, monke
 
     def second(messages):
         captured["system"] = messages[0].content
-        return call("predict_diabetes_risk", FULL)
+        return call("predict_diabetes_risk", {k: v for k, v in FULL.items() if k != "age"})  # age was collected earlier
 
     decision, final = use_llm(
-        [call("predict_diabetes_risk", {"age_years": 62}),
-         ask("Please tell me your sex, height, weight, blood pressure, cholesterol, general health, activity, smoking and heart history."),
+        [call("predict_diabetes_risk", {"age": 62}),  # incomplete: the system asks the user itself (no tool call)
          second, finish()],
         final_text=final_json("Educational model estimate: category 1 [M1]. This is not a diagnosis."),
     )
     first = run_agent("Estimate my diabetes risk. I'm 62.", thread_id, False)
     assert first["status"] == "waiting_for_user"
-    out = run_agent("female, 165 cm, 90 kg, high BP yes, cholesterol no, health 3, not active, never smoked, no heart disease", thread_id, True)
+    out = run_agent("female, BMI 33.1, hypertension yes, no heart disease, never smoked, HbA1c 6.5, glucose 150", thread_id, True)
     assert out["status"] == "finished" and "[1] ML risk model" in out["message"]
-    assert "AVAILABLE; inputs: age_years" in captured["system"]  # the prompt told the model the tool is ready
+    assert "AVAILABLE; inputs: age" in captured["system"]  # the prompt told the model the tool is ready
     payload = json.loads(final.calls[0][1].content)
     assert payload["evidence"][0]["id"] == "M1" and payload["ml_tool_status"]["available"] is True
 
