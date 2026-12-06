@@ -1,0 +1,4 @@
+# GUI only. The agent's own requirements (langgraph, chromadb, neo4j, ...) stay in the project's requirements.txt.
+streamlit>=1.50
+# Tests
+pytest>=8.0
