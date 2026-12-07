@@ -28,18 +28,28 @@ S11,Fainting from dehydration,Symptom,Fainting caused by dehydration.
 S12,Abdominal pain,Symptom,Pain in the abdomen.
 S13,Nausea,Symptom,Feeling nauseated.
 S14,Vomiting,Symptom,Vomiting.
+S15,Numbness or tingling in hands or feet,Symptom,Numbness or tingling in the feet or hands.
 R01,Parent or sibling with type 1 diabetes,RiskFactor,Having a parent or sibling with type 1 diabetes increases the chance of developing it.
 R02,Young age (children and young adults),RiskFactor,Type 1 diabetes occurs more commonly in children and young adults but can develop at any age.
-R03,Type 1 diabetes autoantibodies,RiskFactor,Proteins made by the immune system that attack healthy tissues and cells by mistake; found by a blood test.
+R03,Type 1 diabetes autoantibodies,RiskFactor,Proteins made by the immune system that attack healthy tissues and cells by mistake; found by a blood test. Treated as an autoimmune marker (biomarker) rather than a conventional risk factor.
 R04,Genetic factors,RiskFactor,Genes that may trigger the immune system to destroy beta cells in type 1 diabetes.
 R05,Environmental factors,RiskFactor,Factors in the environment (where people live play work study and gather) that may trigger the immune system to destroy beta cells.
 R06,Infection,RiskFactor,Having an infection raises the risk of DKA in people with type 1 diabetes.
 R07,Stress,RiskFactor,Being under stress raises the risk of DKA in people with type 1 diabetes.
 R08,Taking too much insulin,RiskFactor,Taking too much insulin may cause low blood glucose.
-T01,Prediabetes Risk Test,ScreeningTest,Online or printable test to find out if you are at risk for prediabetes and type 2 diabetes.
+R09,Overweight or obesity,RiskFactor,Having overweight or obesity makes a person more likely to develop type 2 diabetes.
+R10,Physical inactivity,RiskFactor,Not being physically active (physical limitations or a sedentary lifestyle or a job that requires sitting) raises the chance of type 2 diabetes.
+R11,Family history of type 2 diabetes,RiskFactor,Having a parent or brother or sister with type 2 diabetes raises the risk of type 2 diabetes.
+R12,Age 35 or older,RiskFactor,The risk of type 2 diabetes increases as a person gets older. NIDDK gives age 35 or older while CDC gives 45 or older.
+R13,History of gestational diabetes,RiskFactor,Having had gestational diabetes (diabetes during pregnancy) or having given birth to a baby weighing 9 pounds or more raises the risk of type 2 diabetes.
+R14,Large waist circumference,RiskFactor,Waist circumference is an indirect measure of abdominal fat; a large waist is a risk factor for diabetes and heart disease even with a normal BMI.
+R15,Nonalcoholic fatty liver disease (NAFLD/MASLD),RiskFactor,Fatty liver disease not caused by alcohol; people with it may also be at risk for type 2 diabetes.
+T01,Prediabetes Risk Test,ScreeningTest,Online or printable questionnaire to find out if you are at risk for prediabetes and type 2 diabetes; a risk assessment questionnaire and not a laboratory blood test.
 T02,Random plasma glucose test,ScreeningTest,Blood test of glucose at the time blood is drawn; used to diagnose diabetes in people with symptoms.
 T03,Fasting plasma glucose test,ScreeningTest,Blood test of glucose at the time blood is drawn.
 T04,A1C test,ScreeningTest,Blood test showing average blood glucose level over the past 3 months.
 T05,Autoantibody test,ScreeningTest,Blood test for certain autoantibodies to find out if diabetes is type 1.
 T06,C-peptide test,ScreeningTest,Test showing how much insulin the pancreas makes; used when the type of diabetes is unclear.
 T07,Genetic testing,ScreeningTest,Used to rule out less common types of diabetes such as monogenic diabetes.
+T08,Oral Glucose Tolerance Test (OGTT),ScreeningTest,Blood test of glucose after fasting and again 2 hours after drinking a sugary liquid; helps detect type 2 diabetes and prediabetes and gestational diabetes.
+M01,Insulin Resistance,Mechanism,Condition in which the body does not respond to insulin the way it should; it can lead to increased blood glucose levels and weight gain.

@@ -1,45 +1,69 @@
-source_id,relationship,target_id,source_document,source_page,supporting_evidence
-C03,CAN_LEAD_TO,C02,CDC_Prediabetes_T2D,1,Prediabetes can lead to heart disease stroke and type 2 diabetes
-C03,CAN_LEAD_TO,C13,CDC_Prediabetes_T2D,1,Prediabetes can lead to heart disease stroke and type 2 diabetes
-C03,CAN_LEAD_TO,C09,CDC_Prediabetes_T2D,1,Prediabetes can lead to heart disease stroke and type 2 diabetes
-C02,CAN_LEAD_TO,C08,CDC_Prediabetes_T2D,2,Diabetes increases the risk of serious health problems including: Heart attack
-C02,CAN_LEAD_TO,C09,CDC_Prediabetes_T2D,2,Diabetes increases the risk of serious health problems including: Stroke
-C02,CAN_LEAD_TO,C10,CDC_Prediabetes_T2D,2,Diabetes increases the risk of serious health problems including: Blindness
-C02,CAN_LEAD_TO,C11,CDC_Prediabetes_T2D,2,Diabetes increases the risk of serious health problems including: Kidney failure
-C02,CAN_LEAD_TO,C12,CDC_Prediabetes_T2D,2,Diabetes increases the risk of serious health problems including: Loss of toes feet or legs
-C01,CAN_LEAD_TO,C05,NIDDK_Type1,5,People with type 1 diabetes also have a higher risk of developing diabetic ketoacidosis (DKA)
-C01,CAN_LEAD_TO,C07,NIDDK_Type1,5,[VERIFY] Some people develop a serious condition called hypoglycemia unawareness
-C01,ASSOCIATED_WITH,C14,NIDDK_Type1,5,[VERIFY] People with diabetes may also have high blood pressure or cholesterol problems
-C01,ASSOCIATED_WITH,C15,NIDDK_Type1,5,[VERIFY] People with diabetes may also have high blood pressure or cholesterol problems
-C01,HAS_SYMPTOM,S01,NIDDK_Type1,6,Symptoms of type 1 diabetes may include: increased urination
-C01,HAS_SYMPTOM,S02,NIDDK_Type1,6,Symptoms of type 1 diabetes may include: feeling very thirsty
-C01,HAS_SYMPTOM,S03,NIDDK_Type1,6,Symptoms of type 1 diabetes may include: feeling very hungry even after you've eaten
-C01,HAS_SYMPTOM,S04,NIDDK_Type1,6,Symptoms of type 1 diabetes may include: blurred vision
-C01,HAS_SYMPTOM,S05,NIDDK_Type1,6,Symptoms of type 1 diabetes may include: fatigue
-C01,HAS_SYMPTOM,S06,NIDDK_Type1,6,Symptoms of type 1 diabetes may include: sores that don't heal
-C01,HAS_SYMPTOM,S07,NIDDK_Type1,6,Symptoms of type 1 diabetes may include: frequent infections such as urinary tract infections skin infections or yeast infections
-C01,HAS_SYMPTOM,S08,NIDDK_Type1,6,Symptoms of type 1 diabetes may include: unexplained weight loss
-C05,HAS_SYMPTOM,S05,NIDDK_Type1,7,[VERIFY] Symptoms of DKA include feeling very tired (mapped to Fatigue)
-C05,HAS_SYMPTOM,S09,NIDDK_Type1,7,Symptoms of DKA include having trouble breathing
-C05,HAS_SYMPTOM,S10,NIDDK_Type1,7,Symptoms of DKA include having fruity-smelling breath
-C05,HAS_SYMPTOM,S11,NIDDK_Type1,7,Symptoms of DKA include fainting from dehydration
-C05,HAS_SYMPTOM,S12,NIDDK_Type1,7,Symptoms of DKA include having pain in your abdomen nausea or vomiting
-C05,HAS_SYMPTOM,S13,NIDDK_Type1,7,Symptoms of DKA include having pain in your abdomen nausea or vomiting
-C05,HAS_SYMPTOM,S14,NIDDK_Type1,7,Symptoms of DKA include having pain in your abdomen nausea or vomiting
-C01,HAS_RISK_FACTOR,R01,NIDDK_Type1,4,Having a parent or sibling with type 1 diabetes increases your chance of developing the disease
-C01,HAS_RISK_FACTOR,R02,NIDDK_Type1,4,Type 1 diabetes occurs more commonly in children and young adults but it can develop at any age
-C01,HAS_RISK_FACTOR,R03,NIDDK_Type1,9;12,[VERIFY] p9: test may show a higher risk of developing symptoms of type 1 diabetes; p12: two or more autoantibodies and increasing blood glucose levels
-C01,HAS_RISK_FACTOR,R04,NIDDK_Type1,7,[VERIFY] Genes and factors in the environment may trigger the immune system to destroy beta cells
-C01,HAS_RISK_FACTOR,R05,NIDDK_Type1,7,[VERIFY] Genes and factors in the environment may trigger the immune system to destroy beta cells
-C05,HAS_RISK_FACTOR,R06,NIDDK_Type1,5,People have a higher risk of developing DKA when they have an infection or when they're under stress
-C05,HAS_RISK_FACTOR,R07,NIDDK_Type1,5,People have a higher risk of developing DKA when they have an infection or when they're under stress
-C06,HAS_RISK_FACTOR,R08,NIDDK_Type1,5,If you take too much insulin you may develop low blood glucose
-C03,TESTED_BY,T01,CDC_Prediabetes_T2D,1,Find out if you are at risk for prediabetes and type 2 diabetes
-C02,TESTED_BY,T01,CDC_Prediabetes_T2D,1,Find out if you are at risk for prediabetes and type 2 diabetes
-C01,TESTED_BY,T02,NIDDK_Type1,8,[VERIFY] the random plasma glucose test to diagnose diabetes in people who have diabetes symptoms
-C01,TESTED_BY,T03,NIDDK_Type1,8,[VERIFY] Health care professionals may use the fasting plasma glucose test
-C01,TESTED_BY,T04,NIDDK_Type1,8,[VERIFY] Health care professionals may use the A1C test
-C01,TESTED_BY,T05,NIDDK_Type1,8,To find out if your diabetes is type 1 your health care professional may test your blood for certain autoantibodies
-C04,TESTED_BY,T05,NIDDK_Type1,8,[VERIFY] Some adults with diabetes have autoantibodies in their blood but develop symptoms slower (LADA)
-C01,TESTED_BY,T06,NIDDK_Type1,9,[VERIFY] If it's not clear what type of diabetes you have: a C-peptide test to see how much insulin your pancreas makes
-C01,TESTED_BY,T07,NIDDK_Type1,9,[VERIFY] If it's not clear what type of diabetes you have: genetic testing to rule out less common types of diabetes
+source_id,relationship,target_id,source_document,source_page,supporting_evidence,source_url
+C03,CAN_LEAD_TO,C02,CDC_Prediabetes_T2D,1,Prediabetes can lead to heart disease stroke and type 2 diabetes,https://www.cdc.gov/diabetes-prevention/about-prediabetes-type-2/index.html
+C03,CAN_LEAD_TO,C13,CDC_Prediabetes_T2D,1,Prediabetes can lead to heart disease stroke and type 2 diabetes,https://www.cdc.gov/diabetes-prevention/about-prediabetes-type-2/index.html
+C03,CAN_LEAD_TO,C09,CDC_Prediabetes_T2D,1,Prediabetes can lead to heart disease stroke and type 2 diabetes,https://www.cdc.gov/diabetes-prevention/about-prediabetes-type-2/index.html
+C02,CAN_LEAD_TO,C08,CDC_Prediabetes_T2D,2,Diabetes increases the risk of serious health problems including: Heart attack,https://www.cdc.gov/diabetes-prevention/about-prediabetes-type-2/index.html
+C02,CAN_LEAD_TO,C09,CDC_Prediabetes_T2D,2,Diabetes increases the risk of serious health problems including: Stroke,https://www.cdc.gov/diabetes-prevention/about-prediabetes-type-2/index.html
+C02,CAN_LEAD_TO,C10,CDC_Prediabetes_T2D,2,Diabetes increases the risk of serious health problems including: Blindness,https://www.cdc.gov/diabetes-prevention/about-prediabetes-type-2/index.html
+C02,CAN_LEAD_TO,C11,CDC_Prediabetes_T2D,2,Diabetes increases the risk of serious health problems including: Kidney failure,https://www.cdc.gov/diabetes-prevention/about-prediabetes-type-2/index.html
+C02,CAN_LEAD_TO,C12,CDC_Prediabetes_T2D,2,Diabetes increases the risk of serious health problems including: Loss of toes feet or legs,https://www.cdc.gov/diabetes-prevention/about-prediabetes-type-2/index.html
+C01,CAN_LEAD_TO,C05,NIDDK_Type1,3,People with type 1 diabetes also have a higher risk of developing diabetic ketoacidosis (DKA),https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,CAN_LEAD_TO,C07,NIDDK_Type1,3,Some people develop a serious condition called hypoglycemia unawareness,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,ASSOCIATED_WITH,C14,NIDDK_Type1,3,People with diabetes may also have high blood pressure or cholesterol problems,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,ASSOCIATED_WITH,C15,NIDDK_Type1,3,People with diabetes may also have high blood pressure or cholesterol problems,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,HAS_SYMPTOM,S01,NIDDK_Type1,4,Symptoms of type 1 diabetes may include: increased urination,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,HAS_SYMPTOM,S02,NIDDK_Type1,4,Symptoms of type 1 diabetes may include: feeling very thirsty,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,HAS_SYMPTOM,S03,NIDDK_Type1,4,Symptoms of type 1 diabetes may include: feeling very hungry even after you've eaten,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,HAS_SYMPTOM,S04,NIDDK_Type1,4,Symptoms of type 1 diabetes may include: blurred vision,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,HAS_SYMPTOM,S05,NIDDK_Type1,4,Symptoms of type 1 diabetes may include: fatigue,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,HAS_SYMPTOM,S06,NIDDK_Type1,4,Symptoms of type 1 diabetes may include: sores that don't heal,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,HAS_SYMPTOM,S07,NIDDK_Type1,4,Symptoms of type 1 diabetes may include: frequent infections such as urinary tract infections skin infections or yeast infections,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,HAS_SYMPTOM,S08,NIDDK_Type1,4,Symptoms of type 1 diabetes may include: unexplained weight loss,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C05,HAS_SYMPTOM,S05,NIDDK_Type1,5,Symptoms of DKA include feeling very tired (mapped to Fatigue),https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C05,HAS_SYMPTOM,S09,NIDDK_Type1,5,Symptoms of DKA include having trouble breathing,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C05,HAS_SYMPTOM,S10,NIDDK_Type1,5,Symptoms of DKA include having fruity-smelling breath,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C05,HAS_SYMPTOM,S11,NIDDK_Type1,5,Symptoms of DKA include fainting from dehydration,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C05,HAS_SYMPTOM,S12,NIDDK_Type1,5,Symptoms of DKA include having pain in your abdomen nausea or vomiting,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C05,HAS_SYMPTOM,S13,NIDDK_Type1,5,Symptoms of DKA include having pain in your abdomen nausea or vomiting,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C05,HAS_SYMPTOM,S14,NIDDK_Type1,5,Symptoms of DKA include having pain in your abdomen nausea or vomiting,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,HAS_RISK_FACTOR,R01,NIDDK_Type1,2,Having a parent or sibling with type 1 diabetes increases your chance of developing the disease,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,MORE_COMMON_IN,R02,NIDDK_Type1,2,Type 1 diabetes occurs more commonly in children and young adults but it can develop at any age,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,HAS_BIOMARKER,R03,NIDDK_Type1,6;7,If you have certain autoantibodies in your blood you may have type 1 diabetes; the test may show if you have a higher risk of developing symptoms of type 1 diabetes,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,HAS_RISK_FACTOR,R04,NIDDK_Type1,5,Genes and factors in the environment may trigger the immune system to destroy beta cells,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,HAS_RISK_FACTOR,R05,NIDDK_Type1,5,Genes and factors in the environment may trigger the immune system to destroy beta cells,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C05,HAS_RISK_FACTOR,R06,NIDDK_Type1,3,People have a higher risk of developing DKA when they have an infection or when they're under stress,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C05,HAS_RISK_FACTOR,R07,NIDDK_Type1,3,People have a higher risk of developing DKA when they have an infection or when they're under stress,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+R08,CAN_CAUSE,C06,NIDDK_Type1,3,If you take too much insulin you may develop low blood glucose,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C03,ASSESSED_BY,T01,CDC_Prediabetes_T2D,1,Find out if you are at risk for prediabetes and type 2 diabetes,https://www.cdc.gov/diabetes-prevention/about-prediabetes-type-2/index.html
+C02,ASSESSED_BY,T01,CDC_Prediabetes_T2D,1,Find out if you are at risk for prediabetes and type 2 diabetes,https://www.cdc.gov/diabetes-prevention/about-prediabetes-type-2/index.html
+C01,TESTED_BY,T02,NIDDK_Type1,6,[VERIFY] the random plasma glucose test to diagnose diabetes in people who have diabetes symptoms,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,TESTED_BY,T03,NIDDK_Type1,6,[VERIFY] Health care professionals may use the fasting plasma glucose test,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,TESTED_BY,T04,NIDDK_Type1,6,[VERIFY] Health care professionals may use the A1C test,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,TESTED_BY,T05,NIDDK_Type1,6,To find out if your diabetes is type 1 your health care professional may test your blood for certain autoantibodies,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C04,TESTED_BY,T05,NIDDK_Type1,6,[VERIFY] Some adults with diabetes have autoantibodies in their blood but develop symptoms slower (LADA),https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,TESTED_BY,T06,NIDDK_Type1,7,[VERIFY] If it's not clear what type of diabetes you have: a C-peptide test to see how much insulin your pancreas makes,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C01,TESTED_BY,T07,NIDDK_Type1,7,[VERIFY] If it's not clear what type of diabetes you have: genetic testing to rule out less common types of diabetes,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes
+C02,HAS_RISK_FACTOR,R09,NIDDK_RiskFactors_T2D,What are the risk factors for type 2 diabetes,You are more likely to develop type 2 diabetes if you are overweight or have obesity,https://www.niddk.nih.gov/health-information/diabetes/overview/risk-factors-type-2-diabetes
+C02,HAS_RISK_FACTOR,R10,NIDDK_RiskFactors_T2D,What are the risk factors for type 2 diabetes,You are more likely to develop type 2 diabetes if you are not physically active because of physical limitations or a sedentary lifestyle or a job that requires sitting for long periods of time,https://www.niddk.nih.gov/health-information/diabetes/overview/risk-factors-type-2-diabetes
+C02,HAS_RISK_FACTOR,R11,CDC_Type2,Risk factors,You're at risk for type 2 diabetes if you have a parent or brother or sister with type 2 diabetes,https://www.cdc.gov/diabetes/about/about-type-2-diabetes.html
+C02,HAS_RISK_FACTOR,R12,NIDDK_RiskFactors_T2D,What are the risk factors for type 2 diabetes,You are more likely to develop type 2 diabetes if you are age 35 or older,https://www.niddk.nih.gov/health-information/diabetes/overview/risk-factors-type-2-diabetes
+C02,HAS_RISK_FACTOR,R13,CDC_Type2,Risk factors,You're at risk for type 2 diabetes if you have ever had gestational diabetes (diabetes during pregnancy) or given birth to a baby who weighed 9 pounds or more,https://www.cdc.gov/diabetes/about/about-type-2-diabetes.html
+C02,HAS_RISK_FACTOR,R14,NIDDK_RiskFactors_T2D,Waist circumference,Having a large waist circumference is a risk factor for diabetes and heart disease even if you have a normal BMI,https://www.niddk.nih.gov/health-information/diabetes/overview/risk-factors-type-2-diabetes
+C02,HAS_RISK_FACTOR,R15,CDC_Type2,Risk factors,If you have non-alcoholic fatty liver disease you may also be at risk for type 2 diabetes,https://www.cdc.gov/diabetes/about/about-type-2-diabetes.html
+C02,HAS_SYMPTOM,S01,NIDDK_Type2,What are the symptoms of diabetes,Symptoms of diabetes include: increased thirst and urination,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes
+C02,HAS_SYMPTOM,S02,NIDDK_Type2,What are the symptoms of diabetes,Symptoms of diabetes include: increased thirst and urination,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes
+C02,HAS_SYMPTOM,S03,NIDDK_Type2,What are the symptoms of diabetes,Symptoms of diabetes include: increased hunger,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes
+C02,HAS_SYMPTOM,S04,NIDDK_Type2,What are the symptoms of diabetes,Symptoms of diabetes include: blurred vision,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes
+C02,HAS_SYMPTOM,S05,NIDDK_Type2,What are the symptoms of diabetes,Symptoms of diabetes include: feeling tired,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes
+C02,HAS_SYMPTOM,S06,NIDDK_Type2,What are the symptoms of diabetes,Symptoms of diabetes include: sores that do not heal,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes
+C02,HAS_SYMPTOM,S07,NIDDK_Type2,What are the symptoms of diabetes,Symptoms of diabetes include: frequent infections,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes
+C02,HAS_SYMPTOM,S08,NIDDK_Type2,What are the symptoms of diabetes,Symptoms of diabetes include: unexplained weight loss,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes
+C02,HAS_SYMPTOM,S15,NIDDK_Type2,What are the symptoms of diabetes,Symptoms of diabetes include: numbness or tingling in the feet or hands,https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes
+M01,CONTRIBUTES_TO,C02,CDC_Type2,Causes,If you have type 2 diabetes cells don't respond normally to insulin. This is called insulin resistance. Over time your pancreas can't keep up and your blood sugar rises setting the stage for prediabetes and type 2 diabetes,https://www.cdc.gov/diabetes/about/about-type-2-diabetes.html
+M01,CONTRIBUTES_TO,C03,CDC_Type2,Causes,If you have type 2 diabetes cells don't respond normally to insulin. This is called insulin resistance. Over time your pancreas can't keep up and your blood sugar rises setting the stage for prediabetes and type 2 diabetes,https://www.cdc.gov/diabetes/about/about-type-2-diabetes.html
+C03,TESTED_BY,T04,NIDDK_InsulinResistance_Prediabetes,How do health care professionals diagnose insulin resistance and prediabetes,Health care professionals can diagnose prediabetes using blood tests: the A1C test (results between 5.7% to 6.4%),https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/prediabetes-insulin-resistance
+C03,TESTED_BY,T03,NIDDK_InsulinResistance_Prediabetes,How do health care professionals diagnose insulin resistance and prediabetes,Health care professionals can diagnose prediabetes using blood tests: the fasting plasma glucose (FPG) test (results between 100 to 125 mg/dL),https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/prediabetes-insulin-resistance
+C03,TESTED_BY,T08,NIDDK_InsulinResistance_Prediabetes,How do health care professionals diagnose insulin resistance and prediabetes,Sometimes health care professionals use an oral glucose tolerance test (OGTT) to diagnose prediabetes (results between 140 to 199 mg/dL),https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/prediabetes-insulin-resistance
+C02,TESTED_BY,T04,NIDDK_Tests_Diagnosis,What tests are used to diagnose diabetes,Doctors use a variety of tests to diagnose diabetes and prediabetes: A1C 6.5% or above indicates diabetes (these tests cannot identify the type of diabetes),https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis
+C02,TESTED_BY,T03,NIDDK_Tests_Diagnosis,What tests are used to diagnose diabetes,Doctors use a variety of tests to diagnose diabetes and prediabetes: fasting plasma glucose 126 mg/dL or above indicates diabetes (these tests cannot identify the type of diabetes),https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis
+C02,TESTED_BY,T08,NIDDK_Tests_Diagnosis,Oral glucose tolerance test,The oral glucose tolerance test (OGTT) helps doctors detect type 2 diabetes and prediabetes and gestational diabetes,https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis

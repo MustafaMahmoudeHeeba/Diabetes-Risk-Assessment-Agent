@@ -7,25 +7,38 @@ LABEL_PREFIX = {
     "Symptom": "S",
     "RiskFactor": "R",
     "ScreeningTest": "T",
+    "Mechanism": "M",
 }
 
 # relationship type -> (source label, target label)
 REL_ENDPOINTS = {
     "HAS_SYMPTOM": ("Condition", "Symptom"),
     "HAS_RISK_FACTOR": ("Condition", "RiskFactor"),
-    "TESTED_BY": ("Condition", "ScreeningTest"),
+    "TESTED_BY": ("Condition", "ScreeningTest"),         # laboratory tests only
+    "ASSESSED_BY": ("Condition", "ScreeningTest"),       # risk-assessment questionnaire (not a lab test)
     "CAN_LEAD_TO": ("Condition", "Condition"),
-    "ASSOCIATED_WITH": ("Condition", "Condition"),
+    "ASSOCIATED_WITH": ("Condition", "Condition"),       # co-occurrence only
+    "MORE_COMMON_IN": ("Condition", "RiskFactor"),       # age-related association
+    "HAS_BIOMARKER": ("Condition", "RiskFactor"),        # autoimmune marker, not a conventional risk factor
+    "CAN_CAUSE": ("RiskFactor", "Condition"),            # e.g. too much insulin -> hypoglycemia
+    "CONTRIBUTES_TO": ("Mechanism", "Condition"),        # e.g. insulin resistance -> type 2 diabetes
 }
 
-# expected counts after a full import (spec 7.3)
-EXPECTED_NODE_COUNTS = {"Condition": 15, "RiskFactor": 8, "ScreeningTest": 7, "Symptom": 14}
+# expected counts after a full import
+EXPECTED_NODE_COUNTS = {
+    "Condition": 15, "Symptom": 15, "RiskFactor": 15, "ScreeningTest": 8, "Mechanism": 1,
+}
 EXPECTED_REL_COUNTS = {
+    "ASSESSED_BY": 2,
     "ASSOCIATED_WITH": 2,
+    "CAN_CAUSE": 1,
     "CAN_LEAD_TO": 10,
-    "HAS_RISK_FACTOR": 8,
-    "HAS_SYMPTOM": 15,
-    "TESTED_BY": 9,
+    "CONTRIBUTES_TO": 2,
+    "HAS_BIOMARKER": 1,
+    "HAS_RISK_FACTOR": 12,
+    "HAS_SYMPTOM": 24,
+    "MORE_COMMON_IN": 1,
+    "TESTED_BY": 13,
 }
 
 CONSTRAINTS = [
