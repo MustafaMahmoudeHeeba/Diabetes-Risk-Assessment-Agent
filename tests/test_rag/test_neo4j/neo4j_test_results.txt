@@ -1,0 +1,307 @@
+NEO4J KNOWLEDGE GRAPH TOOL - TEST LOG
+Date    : 2026-12-08 00:26:04
+Python  : 3.10.11 on Windows
+Command : python -m pytest tests/test_neo4j -v
+==============================================================================
+
+PART 1 - PYTEST RESULTS
+------------------------------------------------------------------------------
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\dell\AppData\Local\Programs\Python\Python310\python.exe
+rootdir: D:\Data Science\Diabetes-Risk-Assessment-Agent-main
+plugins: platformdirs-4.12.4
+collecting ... collected 82 items
+
+tests/test_neo4j/test_csv_data.py::test_real_csv_files_pass_validation PASSED [  1%]
+tests/test_neo4j/test_csv_data.py::test_node_counts_match_spec PASSED    [  2%]
+tests/test_neo4j/test_csv_data.py::test_relationship_counts_match_spec PASSED [  3%]
+tests/test_neo4j/test_csv_data.py::test_no_isolated_nodes PASSED         [  4%]
+tests/test_neo4j/test_csv_data.py::test_every_relationship_has_provenance PASSED [  6%]
+tests/test_neo4j/test_csv_data.py::test_constraints_cover_every_label PASSED [  7%]
+tests/test_neo4j/test_csv_data.py::test_expected_counts_are_consistent_with_each_other PASSED [  8%]
+tests/test_neo4j/test_csv_data.py::test_every_alias_and_ambiguous_candidate_exists_in_graph_data PASSED [  9%]
+tests/test_neo4j/test_csv_data.py::test_validator_rejects_bad_data[unknown_label] PASSED [ 10%]
+tests/test_neo4j/test_csv_data.py::test_validator_rejects_bad_data[prefix_mismatch] PASSED [ 12%]
+tests/test_neo4j/test_csv_data.py::test_validator_rejects_bad_data[bad_id_format] PASSED [ 13%]
+tests/test_neo4j/test_csv_data.py::test_validator_rejects_bad_data[empty_name] PASSED [ 14%]
+tests/test_neo4j/test_csv_data.py::test_validator_rejects_bad_data[empty_description] PASSED [ 15%]
+tests/test_neo4j/test_csv_data.py::test_validator_rejects_bad_data[unknown_relationship] PASSED [ 17%]
+tests/test_neo4j/test_csv_data.py::test_validator_rejects_bad_data[missing_endpoint] PASSED [ 18%]
+tests/test_neo4j/test_csv_data.py::test_validator_rejects_bad_data[bad_source_document] PASSED [ 19%]
+tests/test_neo4j/test_csv_data.py::test_validator_rejects_bad_data[missing_page] PASSED [ 20%]
+tests/test_neo4j/test_csv_data.py::test_validator_rejects_bad_data[missing_evidence] PASSED [ 21%]
+tests/test_neo4j/test_csv_data.py::test_validator_rejects_duplicate_node_id PASSED [ 23%]
+tests/test_neo4j/test_csv_data.py::test_validator_rejects_duplicate_name_case_insensitive PASSED [ 24%]
+tests/test_neo4j/test_csv_data.py::test_validator_rejects_wrong_endpoint_labels PASSED [ 25%]
+tests/test_neo4j/test_csv_data.py::test_validator_rejects_duplicate_relationship PASSED [ 26%]
+tests/test_neo4j/test_queries_live.py::test_node_counts_in_db_match_spec PASSED [ 28%]
+tests/test_neo4j/test_queries_live.py::test_relationship_counts_in_db_match_spec PASSED [ 29%]
+tests/test_neo4j/test_queries_live.py::test_no_isolated_nodes_and_full_provenance_in_db PASSED [ 30%]
+tests/test_neo4j/test_queries_live.py::test_uniqueness_constraints_exist PASSED [ 31%]
+tests/test_neo4j/test_queries_live.py::test_needs_verification_flag_matches_csv PASSED [ 32%]
+tests/test_neo4j/test_queries_live.py::test_read_session_cannot_write PASSED [ 34%]
+tests/test_neo4j/test_queries_live.py::test_duplicate_node_id_is_blocked_by_constraint PASSED [ 35%]
+tests/test_neo4j/test_queries_live.py::test_populate_is_idempotent PASSED [ 36%]
+tests/test_neo4j/test_queries_live.py::test_every_condition_and_query_type_matches_csv PASSED [ 37%]
+tests/test_neo4j/test_queries_live.py::test_overview_covers_incoming_and_outgoing_edges PASSED [ 39%]
+tests/test_neo4j/test_queries_live.py::test_aliases_resolve_in_real_graph[DKA-Diabetic ketoacidosis (DKA)] PASSED [ 40%]
+tests/test_neo4j/test_queries_live.py::test_aliases_resolve_in_real_graph[low blood sugar-Hypoglycemia] PASSED [ 41%]
+tests/test_neo4j/test_queries_live.py::test_aliases_resolve_in_real_graph[T1D-Type 1 diabetes] PASSED [ 42%]
+tests/test_neo4j/test_queries_live.py::test_aliases_resolve_in_real_graph[type 2-Type 2 diabetes] PASSED [ 43%]
+tests/test_neo4j/test_queries_live.py::test_aliases_resolve_in_real_graph[pre-diabetes-Prediabetes] PASSED [ 45%]
+tests/test_neo4j/test_queries_live.py::test_aliases_resolve_in_real_graph[LADA-Latent autoimmune diabetes in adults (LADA)] PASSED [ 46%]
+tests/test_neo4j/test_queries_live.py::test_case_insensitive_condition_name PASSED [ 47%]
+tests/test_neo4j/test_queries_live.py::test_results_always_carry_provenance PASSED [ 48%]
+tests/test_neo4j/test_queries_live.py::test_not_found_returns_all_15_candidates PASSED [ 50%]
+tests/test_neo4j/test_queries_live.py::test_ambiguous_diabetes_in_real_run PASSED [ 51%]
+tests/test_neo4j/test_queries_live.py::test_injection_attempt_is_harmless_and_graph_is_intact PASSED [ 52%]
+tests/test_neo4j/test_queries_live.py::test_all_outputs_are_json_serializable PASSED [ 53%]
+tests/test_neo4j/test_queries_unit.py::test_invalid_condition[] PASSED   [ 54%]
+tests/test_neo4j/test_queries_unit.py::test_invalid_condition[   ] PASSED [ 56%]
+tests/test_neo4j/test_queries_unit.py::test_invalid_condition[None] PASSED [ 57%]
+tests/test_neo4j/test_queries_unit.py::test_invalid_condition[123] PASSED [ 58%]
+tests/test_neo4j/test_queries_unit.py::test_invalid_condition[bad4] PASSED [ 59%]
+tests/test_neo4j/test_queries_unit.py::test_invalid_condition[bad5] PASSED [ 60%]
+tests/test_neo4j/test_queries_unit.py::test_invalid_condition[4.5] PASSED [ 62%]
+tests/test_neo4j/test_queries_unit.py::test_invalid_query_type[cures] PASSED [ 63%]
+tests/test_neo4j/test_queries_unit.py::test_invalid_query_type[] PASSED  [ 64%]
+tests/test_neo4j/test_queries_unit.py::test_invalid_query_type[None] PASSED [ 65%]
+tests/test_neo4j/test_queries_unit.py::test_invalid_query_type[5] PASSED [ 67%]
+tests/test_neo4j/test_queries_unit.py::test_invalid_query_type[SYMPTOMS] PASSED [ 68%]
+tests/test_neo4j/test_queries_unit.py::test_invalid_query_type[bad5] PASSED [ 69%]
+tests/test_neo4j/test_queries_unit.py::test_ambiguous_diabetes_returns_candidates_without_db[diabetes] PASSED [ 70%]
+tests/test_neo4j/test_queries_unit.py::test_ambiguous_diabetes_returns_candidates_without_db[  Diabetes ] PASSED [ 71%]
+tests/test_neo4j/test_queries_unit.py::test_ambiguous_diabetes_returns_candidates_without_db[DIABETES] PASSED [ 73%]
+tests/test_neo4j/test_queries_unit.py::test_alias_and_case_resolution[DKA-Diabetic ketoacidosis (DKA)] PASSED [ 74%]
+tests/test_neo4j/test_queries_unit.py::test_alias_and_case_resolution[low blood sugar-Hypoglycemia] PASSED [ 75%]
+tests/test_neo4j/test_queries_unit.py::test_alias_and_case_resolution[  Low   Blood   Sugar -Hypoglycemia] PASSED [ 76%]
+tests/test_neo4j/test_queries_unit.py::test_alias_and_case_resolution[t1d-Type 1 diabetes] PASSED [ 78%]
+tests/test_neo4j/test_queries_unit.py::test_alias_and_case_resolution[TYPE 2-Type 2 diabetes] PASSED [ 79%]
+tests/test_neo4j/test_queries_unit.py::test_non_alias_name_is_matched_case_insensitively PASSED [ 80%]
+tests/test_neo4j/test_queries_unit.py::test_ok_result_shape_and_json_serializable PASSED [ 81%]
+tests/test_neo4j/test_queries_unit.py::test_each_query_type_uses_its_relationship[symptoms-HAS_SYMPTOM-Symptom] PASSED [ 82%]
+tests/test_neo4j/test_queries_unit.py::test_each_query_type_uses_its_relationship[risk_factors-HAS_RISK_FACTOR-RiskFactor] PASSED [ 84%]
+tests/test_neo4j/test_queries_unit.py::test_each_query_type_uses_its_relationship[screening_tests-TESTED_BY-ScreeningTest] PASSED [ 85%]
+tests/test_neo4j/test_queries_unit.py::test_overview_keeps_relationship_info_from_db PASSED [ 86%]
+tests/test_neo4j/test_queries_unit.py::test_unverified_items_are_flagged_in_message PASSED [ 87%]
+tests/test_neo4j/test_queries_unit.py::test_no_data_when_condition_exists_but_has_no_rows PASSED [ 89%]
+tests/test_neo4j/test_queries_unit.py::test_not_found_lists_candidates_and_says_do_not_guess PASSED [ 90%]
+tests/test_neo4j/test_queries_unit.py::test_db_failure_returns_error_without_leaking_details[exc0] PASSED [ 91%]
+tests/test_neo4j/test_queries_unit.py::test_db_failure_returns_error_without_leaking_details[exc1] PASSED [ 92%]
+tests/test_neo4j/test_queries_unit.py::test_db_failure_returns_error_without_leaking_details[exc2] PASSED [ 93%]
+tests/test_neo4j/test_queries_unit.py::test_db_failure_returns_error_without_leaking_details[exc3] PASSED [ 95%]
+tests/test_neo4j/test_queries_unit.py::test_cypher_injection_text_is_only_ever_a_parameter PASSED [ 96%]
+tests/test_neo4j/test_queries_unit.py::test_all_fixed_cypher_is_read_only_and_parameterized PASSED [ 97%]
+tests/test_neo4j/test_queries_unit.py::test_results_are_capped_and_queries_have_timeout PASSED [ 98%]
+tests/test_neo4j/test_queries_unit.py::test_tool_never_raises_for_any_input_combo PASSED [100%]
+
+============================= 82 passed in 2.96s ==============================
+
+
+==============================================================================
+
+PART 2 - SAMPLE TOOL CALLS (query_diabetes_graph)
+------------------------------------------------------------------------------
+
+>>> query_diabetes_graph('type 1 diabetes', 'symptoms')
+{
+  "status": "ok",
+  "condition": {
+    "node_id": "C01",
+    "name": "Type 1 diabetes"
+  },
+  "query_type": "symptoms",
+  "count": 8,
+  "results": [
+    {
+      "relationship": "HAS_SYMPTOM",
+      "direction": "outgoing",
+      "label": "Symptom",
+      "node_id": "S01",
+      "name": "Increased urination",
+      "source_document": "NIDDK_Type1",
+      "source_page": "6",
+      "supporting_evidence": "Symptoms of type 1 diabetes may include: increased urination",
+      "needs_verification": false
+    },
+    {
+      "relationship": "HAS_SYMPTOM",
+      "direction": "outgoing",
+      "label": "Symptom",
+      "node_id": "S02",
+      "name": "Excessive thirst",
+      "source_document": "NIDDK_Type1",
+      "source_page": "6",
+      "supporting_evidence": "Symptoms of type 1 diabetes may include: feeling very thirsty",
+      "needs_verification": false
+    }
+  ],
+  "message": "8 item(s) found for Type 1 diabetes."
+}
+(total results: 8)
+
+>>> query_diabetes_graph('DKA', 'risk_factors')
+{
+  "status": "ok",
+  "condition": {
+    "node_id": "C05",
+    "name": "Diabetic ketoacidosis (DKA)"
+  },
+  "query_type": "risk_factors",
+  "count": 2,
+  "results": [
+    {
+      "relationship": "HAS_RISK_FACTOR",
+      "direction": "outgoing",
+      "label": "RiskFactor",
+      "node_id": "R06",
+      "name": "Infection",
+      "source_document": "NIDDK_Type1",
+      "source_page": "5",
+      "supporting_evidence": "People have a higher risk of developing DKA when they have an infection or when they're under stress",
+      "needs_verification": false
+    },
+    {
+      "relationship": "HAS_RISK_FACTOR",
+      "direction": "outgoing",
+      "label": "RiskFactor",
+      "node_id": "R07",
+      "name": "Stress",
+      "source_document": "NIDDK_Type1",
+      "source_page": "5",
+      "supporting_evidence": "People have a higher risk of developing DKA when they have an infection or when they're under stress",
+      "needs_verification": false
+    }
+  ],
+  "message": "2 item(s) found for Diabetic ketoacidosis (DKA)."
+}
+(total results: 2)
+
+>>> query_diabetes_graph('prediabetes', 'screening_tests')
+{
+  "status": "ok",
+  "condition": {
+    "node_id": "C03",
+    "name": "Prediabetes"
+  },
+  "query_type": "screening_tests",
+  "count": 1,
+  "results": [
+    {
+      "relationship": "TESTED_BY",
+      "direction": "outgoing",
+      "label": "ScreeningTest",
+      "node_id": "T01",
+      "name": "Prediabetes Risk Test",
+      "source_document": "CDC_Prediabetes_T2D",
+      "source_page": "1",
+      "supporting_evidence": "Find out if you are at risk for prediabetes and type 2 diabetes",
+      "needs_verification": false
+    }
+  ],
+  "message": "1 item(s) found for Prediabetes."
+}
+(total results: 1)
+
+>>> query_diabetes_graph('type 2 diabetes', 'overview')
+{
+  "status": "ok",
+  "condition": {
+    "node_id": "C02",
+    "name": "Type 2 diabetes"
+  },
+  "query_type": "overview",
+  "count": 7,
+  "results": [
+    {
+      "relationship": "CAN_LEAD_TO",
+      "direction": "incoming",
+      "label": "Condition",
+      "node_id": "C03",
+      "name": "Prediabetes",
+      "source_document": "CDC_Prediabetes_T2D",
+      "source_page": "1",
+      "supporting_evidence": "Prediabetes can lead to heart disease stroke and type 2 diabetes",
+      "needs_verification": false
+    },
+    {
+      "relationship": "CAN_LEAD_TO",
+      "direction": "outgoing",
+      "label": "Condition",
+      "node_id": "C08",
+      "name": "Heart attack",
+      "source_document": "CDC_Prediabetes_T2D",
+      "source_page": "2",
+      "supporting_evidence": "Diabetes increases the risk of serious health problems including: Heart attack",
+      "needs_verification": false
+    }
+  ],
+  "message": "7 item(s) found for Type 2 diabetes."
+}
+(total results: 7)
+
+>>> query_diabetes_graph('diabetes', 'symptoms')
+{
+  "status": "ambiguous",
+  "condition": null,
+  "query_type": "symptoms",
+  "count": 0,
+  "results": [],
+  "message": "'diabetes' is ambiguous. Ask the user which condition they mean.",
+  "candidates": [
+    "Type 1 diabetes",
+    "Type 2 diabetes",
+    "Prediabetes"
+  ]
+}
+(total results: 0)
+
+>>> query_diabetes_graph('gestational diabetes', 'symptoms')
+{
+  "status": "not_found",
+  "condition": null,
+  "query_type": "symptoms",
+  "count": 0,
+  "results": [],
+  "message": "Condition 'gestational diabetes' is not in the graph. Do not guess; choose one of the candidates or use the vector search tool.",
+  "candidates": [
+    "Type 1 diabetes",
+    "Type 2 diabetes",
+    "Prediabetes",
+    "Latent autoimmune diabetes in adults (LADA)",
+    "Diabetic ketoacidosis (DKA)",
+    "Hypoglycemia",
+    "Hypoglycemia unawareness",
+    "Heart attack",
+    "Stroke",
+    "Blindness",
+    "Kidney failure",
+    "Loss of toes/feet/legs",
+    "Heart disease",
+    "High blood pressure",
+    "High cholesterol"
+  ]
+}
+(total results: 0)
+
+>>> query_diabetes_graph('', 'symptoms')
+{
+  "status": "invalid_input",
+  "condition": null,
+  "query_type": null,
+  "count": 0,
+  "results": [],
+  "message": "condition must be a non-empty string."
+}
+(total results: 0)
+
+>>> query_diabetes_graph('type 1 diabetes', 'cures')
+{
+  "status": "invalid_input",
+  "condition": null,
+  "query_type": null,
+  "count": 0,
+  "results": [],
+  "message": "query_type must be one of ['symptoms', 'risk_factors', 'screening_tests', 'overview']."
+}
+(total results: 0)
