@@ -1,0 +1,113 @@
+name: diabetes-risk-assessment-agent
+
+services:
+  neo4j:
+    image: neo4j:5-community
+    container_name: diabetes-agent-neo4j
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}"
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 512m
+      NEO4J_PASSWORD: "${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}"
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'cypher-shell -a bolt://localhost:7687 -u neo4j -p "$$NEO4J_PASSWORD" "RETURN 1" || exit 1'
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 40s
+    networks:
+      - diabetes_net
+
+  initialize-data:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: diabetes-risk-agent:local
+    container_name: diabetes-agent-initialize
+    restart: "no"
+    env_file:
+      - .env
+    environment:
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USERNAME: "${NEO4J_USERNAME:-neo4j}"
+      NEO4J_PASSWORD: "${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}"
+      NEO4J_DATABASE: "${NEO4J_DATABASE:-neo4j}"
+      HOME: /home/app
+    command:
+      - sh
+      - -c
+      - python -m knowledge_graph.populate && python -m rag.ingestion
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    volumes:
+      - chroma_data:/app/rag/chroma_db
+      - embedding_cache:/home/app/.cache
+    networks:
+      - diabetes_net
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: diabetes-risk-agent:local
+    container_name: diabetes-agent-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      GUI_BACKEND: langgraph
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USERNAME: "${NEO4J_USERNAME:-neo4j}"
+      NEO4J_PASSWORD: "${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}"
+      NEO4J_DATABASE: "${NEO4J_DATABASE:-neo4j}"
+      AGENT_LOG_DIR: /app/logs
+      HOME: /home/app
+    ports:
+      - "8501:8501"
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      initialize-data:
+        condition: service_completed_successfully
+    volumes:
+      - chroma_data:/app/rag/chroma_db
+      - embedding_cache:/home/app/.cache
+      - neo4j_agent_logs:/app/logs
+      - ml_models:/app/ml/models
+      - ml_evaluation:/app/ml/evaluation
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    networks:
+      - diabetes_net
+
+volumes:
+  neo4j_data:
+  neo4j_logs:
+  chroma_data:
+  embedding_cache:
+  neo4j_agent_logs:
+  ml_models:
+  ml_evaluation:
+
+networks:
+  diabetes_net:
+    driver: bridge
