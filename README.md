@@ -4,9 +4,8 @@ An AI-powered assistant that answers diabetes-related questions and provides edu
 
 The agent is built with LangGraph and uses Google Gemini to understand user questions, select the appropriate tools, and generate evidence-based responses.
 
-The project currently uses a terminal-based interface for development and testing. A graphical user interface (GUI) is planned for a future phase.
+The project provides a Streamlit graphical user interface (GUI). Docker Compose runs the application and its Neo4j database together, while a one-time initialization service imports the knowledge graph and builds the ChromaDB document index.
 
-**Disclaimer:** This project is for educational purposes only. It does not provide medical diagnoses or treatment advice and should not replace consultation with a qualified healthcare professional.
 
 ## Main Features
 
@@ -26,7 +25,7 @@ The system combines an AI agent with three main tools: a knowledge graph, a docu
 
 ```mermaid
 flowchart LR
-    User["User / Interface"] --> Agent["LangGraph Agent"]
+    User["User / Streamlit GUI"] --> Agent["LangGraph Agent"]
     Agent <--> LLM["Google Gemini"]
     Agent --> KG["Knowledge Graph Tool"]
     Agent --> RAG["Document Search Tool"]
@@ -37,6 +36,16 @@ flowchart LR
     CSV["Graph CSV Files"] -. "Import" .-> Neo4j
     ML --> Models["Trained XGBoost Models"]
 ```
+
+### Docker Deployment Architecture
+
+Docker Compose coordinates three services:
+
+- **`app`**: runs the Streamlit interface and LangGraph agent.
+- **`neo4j`**: runs Neo4j 5 and stores the knowledge graph.
+- **`initialize-data`**: imports the graph CSV files into Neo4j and ingests the PDF documents into ChromaDB before the application starts.
+
+The application connects to Neo4j through the internal Compose hostname `neo4j`, not `localhost`. ChromaDB is embedded in the Python application and persisted in a named Docker volume.
 
 | Component | Responsibility |
 |---|---|
@@ -281,7 +290,7 @@ Diabetes-Risk-Assessment-Agent/
 │   ├── grounding.py       # Evidence and citations
 │   ├── prompts.py         # Agent prompts
 │   ├── safety.py          # Safety checks
-│   ├── cli.py             # Current development interface
+│   ├── cli.py             # Command-line development interface
 │   └── tests/             # Agent tests
 │
 ├── knowledge_graph/       # Neo4j connection, import, and queries
@@ -303,6 +312,8 @@ Diabetes-Risk-Assessment-Agent/
 │
 ├── logs/                  # Agent execution logs
 │
+├── Dockerfile              # Builds the application image
+├── docker-compose.yml      # Coordinates app, Neo4j, and initialization
 ├── requirements.txt
 ├── .env.example
 └── README.md
@@ -312,119 +323,167 @@ Some files and directories may vary depending on the Git branch and locally gene
 
 ## Installation and Setup
 
-### Requirements
+### Recommended: Run with Docker Compose
 
-- Python 3.10 or newer.
-- Google Gemini API key.
-- Neo4j 5 instance.
-- Docker (recommended for running Neo4j).
+#### Requirements
 
-### 1. Create a Virtual Environment
+- Docker Desktop with the Docker Engine running.
+- A Google Gemini API key.
+- Git, if you are cloning the repository.
 
-Run the following commands from the project root using PowerShell:
+#### 1. Clone the Repository
+
+```powershell
+git clone <repository-url>
+cd Diabetes-Risk-Assessment-Agent
+```
+
+Run the following commands from the directory containing `Dockerfile` and `docker-compose.yml`.
+
+#### 2. Create the Environment File
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Edit `.env` and provide your values:
+
+```env
+GOOGLE_API_KEY=your_google_api_key
+GENERATION_MODEL_NAME=gemini-3.5-flash-lite
+
+NEO4J_URI=bolt://neo4j:7687
+NEO4J_USERNAME=neo4j
+NEO4J_PASSWORD=
+NEO4J_DATABASE=neo4j
+```
+
+Use `bolt://neo4j:7687` for the application running inside Docker Compose. The hostname `neo4j` is the Neo4j service name on the Compose network. Do not use `localhost` for the app-to-database connection.
+
+Keep `.env` private. It contains credentials and must not be committed or pushed to GitHub. Commit `.env.example` instead.
+
+#### 3. Build and Start the Project
+
+```powershell
+docker compose up --build
+```
+
+Docker Compose builds the application image, starts Neo4j, runs the data initialization service, and starts the Streamlit application after its dependencies are ready.
+
+The first startup can take longer because Docker must download images and Python dependencies. RAG initialization may also download the embedding model, so an internet connection is required.
+
+#### 4. Open the Services
+
+- **Streamlit application:** http://localhost:8501
+- **Neo4j Browser:** http://localhost:7474
+
+Use the Neo4j username and password configured in `.env` to sign in to Neo4j Browser.
+
+#### 5. Stop the Project
+
+Press `Ctrl+C` in the terminal, then run:
+
+```powershell
+docker compose down
+```
+
+This stops and removes the containers and Compose network but preserves named volumes, including Neo4j data and the ChromaDB index.
+
+To remove the persisted volumes as well:
+
+```powershell
+docker compose down -v
+```
+
+**Warning:** `docker compose down -v` permanently deletes data stored in Compose volumes. Use it only when you intentionally want to reset the local database and persisted application data.
+
+#### 6. Useful Docker Commands
+
+```powershell
+docker compose ps
+docker compose logs -f app
+docker compose logs -f neo4j
+```
+
+Run data initialization manually:
+
+```powershell
+docker compose run --rm initialize-data
+```
+
+Rebuild and restart after changing application code or dependencies:
+
+```powershell
+docker compose up --build
+```
+
+### ML Model Artifacts
+
+The application requires trained model files under `ml/models/` for ML risk predictions. If these files are not included in the repository, the ML prediction feature will remain unavailable until the models are generated or supplied.
+
+If the training files are available in your checkout, run:
+
+```powershell
+docker compose run --rm app python -m ml.compare_features
+docker compose restart app
+```
+
+Generated model files are persisted through the configured ML models volume.
+
+### Alternative: Local Development Without Docker
+
+For development directly on the host machine, Python 3.10 or newer is required.
+
+Create and activate a virtual environment:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 2. Install Dependencies
+Install dependencies:
 
 ```powershell
 pip install -r requirements.txt
 pip install xgboost joblib
 ```
 
-The additional packages are needed for loading the saved ML models if they are not already installed through the project dependencies.
-
-### 3. Configure Environment Variables
-
-Create a local `.env` file:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Then configure the required values:
+Create `.env` from `.env.example` and configure the credentials. When running the Python application directly on your computer, use:
 
 ```env
-GOOGLE_API_KEY=
-GENERATION_MODEL_NAME=
-
 NEO4J_URI=bolt://localhost:7687
-NEO4J_USERNAME=neo4j
-NEO4J_PASSWORD=
-NEO4J_DATABASE=neo4j
 ```
 
-Optional settings include:
-
-- `ML_EXPERIMENT`
-- `AGENT_TOOL_TIMEOUT`
-- `AGENT_LOG_DIR`
-- `AGENT_LOG_CONSOLE`
-- `RAG_MAX_DISTANCE`
-- `AGENT_RAG_MIN_TERM_COVERAGE`
-
-Do not upload your `.env` file or commit API keys and passwords to GitHub.
-
-### 4. Start Neo4j
-
-One option is to run Neo4j using Docker:
-
-```powershell
-docker run -d -p 7474:7474 -p 7687:7687 -e NEO4J_AUTH=neo4j/<your-password> neo4j:5
-```
-
-Replace `<your-password>` with your chosen password and use the same password in `.env`.
-
-Then import the graph data:
+Start Neo4j separately, then populate the graph and build the RAG index:
 
 ```powershell
 python -m knowledge_graph.populate
-```
-
-### 5. Build the RAG Document Index
-
-```powershell
 python -m rag.ingestion
 ```
 
-This creates the local ChromaDB database used for document retrieval.
-
-### 6. Check Project Services
-
-```powershell
-python -m agent.check_services
-```
-
-This command checks the configured services and the availability of the main project components.
-
-### 7. ML Model Files
-
-The trained models are stored locally under:
-
-```text
-ml/models/
-```
-
-If these files are missing, the ML prediction feature will not be available until the required models are obtained or generated.
-
-See the Important Artifacts section for more information.
+The local-development setup is separate from Docker Compose. Do not use the host's `localhost` Neo4j address for the application container.
 
 ## Running and Testing
 
-### Current Development Interface
+### Streamlit GUI
 
-The project currently uses a terminal-based interface for development and testing:
+The recommended interface is the Streamlit application, started by Docker Compose. Open http://localhost:8501 after the services are healthy.
+
+To run the GUI directly during local development:
+
+```powershell
+streamlit run app/streamlit_app.py
+```
+
+### Command-Line Interface
+
+The CLI remains available for development and component testing:
 
 ```powershell
 python -m agent.cli
 ```
 
-This is not intended to represent the final user interface. A GUI is planned for a future phase.
-
-The current interface supports commands such as:
+The CLI supports commands such as:
 
 - `/new` — Start a new conversation.
 - `exit` or `quit` — End the session.
@@ -478,6 +537,9 @@ The current development interface and the tests are intended to help validate th
 | pandas | Data processing |
 | joblib | Saving and loading trained models |
 | Pydantic | Input validation |
+| Streamlit | Graphical user interface |
+| Docker | Application containerization |
+| Docker Compose | Multi-service orchestration |
 | pytest | Testing |
 
 ## Important Artifacts
@@ -496,6 +558,9 @@ The project uses several local and generated files.
 | Evaluation Results | `ml/evaluation/` | Model comparison and evaluation outputs |
 | Agent Logs | `logs/agent_log.jsonl` | Agent execution history |
 | Environment Template | `.env.example` | Required environment variable names |
+| Docker Image Definition | `Dockerfile` | Builds the Python application image |
+| Compose Configuration | `docker-compose.yml` | Runs the application, Neo4j, and data initialization services |
+| Docker Build Exclusions | `.dockerignore` | Excludes local environments, secrets, and generated files from the build context |
 
 Some artifacts are generated locally and are excluded from Git, including the ChromaDB database, trained models, evaluation outputs, and logs.
 
@@ -540,10 +605,4 @@ Use compatible dependency versions when loading previously saved models.
 - Document retrieval quality depends on the available PDF documents and the relevance filtering process.
 - Final answer quality depends partly on the Gemini model.
 - The training code and dataset are maintained on a separate Git branch.
-- The project currently uses a terminal-based interface for development and testing. Building a graphical user interface is planned as a future development step.
-
-## Disclaimer
-
-This project is developed for educational and learning purposes only. Its predictions and generated answers should not be used as a substitute for professional medical advice, diagnosis, or treatment.
-
-Always consult a qualified healthcare professional regarding medical concerns.
+- Docker Compose provides a convenient local deployment. Production deployment still requires environment-specific configuration, secret management, monitoring, and operational hardening.
